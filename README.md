@@ -1,0 +1,49 @@
+# Trim Derivation Bench
+
+Weights derived from a record, not stored per neuron. This bench measures how small a network gets when its weights are derived from a shared pattern table, and how fast it repairs when injured.
+
+The headline row, recorded December 3, 2026:
+
+| Setting | Result |
+| --- | --- |
+| Network | [1, 1024, 1024, 1], 1,052,673 connections |
+| Encoding | 32 patterns, block 64, pattern pointers only |
+| Bundle | **15,273 bytes** vs dense float32 4,210,692 |
+| Gain | **99.64% smaller**, 0.116 bits per connection |
+| Quality | loss 0.21478 vs aggregate 0.26282 (parity, ahead) |
+| Repair | 30% of blocks injured, restored exact in 19.7 ms, zero gradient steps |
+
+32 patterns serve a million connections. Fewer patterns, better everything.
+
+## Reproduce it
+
+```bash
+pip install -r requirements.txt
+python3 reproduce_1024.py
+```
+
+One setting, run clean from scratch: train the aggregate (1,000 steps), cluster its trim blocks into 32 patterns, fine-tune under the codebook (1,000 steps), then injure 30% of the block pointers and restore them by repointing. Seeds are fixed (data 3, nets 11, build 5), so the run is deterministic. It prints every number and checks them: exit code 0 means the 99.64% row reproduced. Repair time varies by machine; exactness does not.
+
+Runtime is about five to eight minutes on a laptop CPU. NumPy is the only dependency.
+
+## How it works
+
+Three encodings stacked, each matched to a shape in the data:
+
+- **Pattern table (dictionary encoding).** Trim blocks cluster into a small set of patterns minted once into an append-only record. Each block stores a 5-bit pointer to its pattern instead of 64 individual values. One glyph carries a whole 64-connection concept.
+- **Center plus offset (frame-of-reference).** Rows decompose into a shared center from a derived palette plus a small stored offset, so clustered values cost a few bits.
+- **Stream coding.** The packed pointer stream compresses further (13,709 bytes, 0.104 bits per connection).
+
+Repair is repointing: injured blocks point back at their recorded patterns. No retraining, no gradient steps, and the restored loss matches the pre-injury loss digit for digit. Every move is a ledger row in the record.
+
+## Files
+
+- `reproduce_1024.py` — the one-row reproduction, with checks
+- `pointer_table/` — the bench: record (`table.py`), derived palette (`derivation.py`), hybrid packing (`hybrid.py`), aggregate net (`aggregate.py`), trim derivation (`trim_derivation.py`, `train_trim_derivation.py`)
+
+## License
+
+AGPLv3. Copyright (C) 2026 Darren Hall, VOLSHi.
+
+Paper: https://www.alphaxiv.org/abs/2611.knowledge-time-stateful-neuron
+Site: https://volshi.com
