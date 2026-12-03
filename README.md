@@ -13,6 +13,8 @@ The headline row, recorded December 3, 2026:
 | Quality | loss 0.21478 vs aggregate 0.26282 (parity, ahead) |
 | Repair | 30% of blocks injured, restored exact in 19.7 ms, zero gradient steps |
 
+With-record sizes, stated exactly: the block-64 row's append-only record keeps all 387 minted patterns, so its with-record bundle is 52,849 bytes (98.74% smaller). The block-32 row mints exactly its 32 live patterns (zero waste): 25,139 bytes packed (99.40% smaller), 30,451 bytes with the full record kept (99.28% smaller). Both rows are in the sweep output; the headline above is the block-64 packed row.
+
 32 patterns serve a million connections. Fewer patterns, better everything.
 
 ## Reproduce it
