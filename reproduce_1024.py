@@ -15,16 +15,25 @@ Expected (recorded Dec 3, 2026, trimderiv-results.jsonl):
   repair exact (restored loss == before, digit for digit);
   repair time is machine-dependent (19.7 ms on the recording machine)
 
-Usage: python3 reproduce_1024.py
+Usage: python3 reproduce_1024.py [--from-scratch]
 Exit code 0 when every check passes.
+
+Stage 1 (training the aggregate) is the slow part from scratch.
+The repo ships its output (stage1-cache-1024.npz/.json, produced
+by this same seeded code) so the default run starts at stage 2
+and finishes in minutes. Stages 2-3 and the repair, where the
+claim lives, always run live. --from-scratch retrains stage 1
+too and lands on the same numbers.
 """
 
 from __future__ import annotations
 
 import sys
 import time
+from pathlib import Path
 
 from pointer_table.bench import data
+from pointer_table.bench_trim_derivation import _load_stage1
 from pointer_table.train_trim_derivation import (
     build_from_snapshot,
     finetune,
@@ -46,8 +55,14 @@ def main() -> int:
     x, y = data()
     t0 = time.perf_counter()
 
-    print("stage 1: train aggregate (1000 steps)...", flush=True)
-    agg = train_stage1(widths, x, y, steps=1000, lr=0.02)
+    cache = Path(__file__).resolve().parent / "stage1-cache-1024"
+    if "--from-scratch" not in sys.argv and cache.with_suffix(".npz").exists():
+        print("stage 1: load shipped aggregate cache "
+              "(--from-scratch retrains it)...", flush=True)
+        agg = _load_stage1(cache)
+    else:
+        print("stage 1: train aggregate (1000 steps)...", flush=True)
+        agg = train_stage1(widths, x, y, steps=1000, lr=0.02)
     agg_loss = agg.loss(x, y)
     print(f"  aggregate loss {agg_loss:.5f}", flush=True)
 

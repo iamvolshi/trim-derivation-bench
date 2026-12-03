@@ -24,7 +24,7 @@ python3 reproduce_1024.py
 
 One setting, run clean from scratch: train the aggregate (1,000 steps), cluster its trim blocks into 32 patterns, fine-tune under the codebook (1,000 steps), then injure 30% of the block pointers and restore them by repointing. Seeds are fixed (data 3, nets 11, build 5), so the run is deterministic. It prints every number and checks them: exit code 0 means the 99.64% row reproduced. Repair time varies by machine; exactness does not.
 
-Runtime is about five to eight minutes on a laptop CPU. NumPy is the only dependency.
+The default run loads the shipped stage-1 cache and finishes in minutes; add --from-scratch to retrain stage 1 as well (the slow part, roughly 30-45 minutes on a laptop CPU). NumPy is the only dependency.
 
 ## How it works
 
