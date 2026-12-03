@@ -28,6 +28,12 @@ One setting, run clean from scratch: train the aggregate (1,000 steps), cluster 
 
 The default run loads the shipped stage-1 cache and finishes in minutes; add --from-scratch to retrain stage 1 as well (the slow part, roughly 30-45 minutes on a laptop CPU). NumPy is the only dependency.
 
+The run also writes the bundle to a real file (`bundle-1024.tdv`, 15,325 bytes on disk: the 15,273-byte payload plus a 52-byte header), reloads it into a fresh network, and checks that the reloaded loss is identical and the payload equals the calculated bundle size. The size claim is a file, not arithmetic.
+
+## Scope
+
+This bench fits sin(2x) + 0.5·sin(5x) on 256 points and measures loss on those same points (no held-out set). It is a compression and repair benchmark: it proves the encoding holds a million connections in 15,273 bytes at parity quality and repairs exactly by repointing. It is not a language-model result; the language-model scale runs (to 1B) live in the KTN scaling work, not in this package.
+
 ## How it works
 
 Three encodings stacked, each matched to a shape in the data:

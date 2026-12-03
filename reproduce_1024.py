@@ -34,6 +34,7 @@ from pathlib import Path
 
 from pointer_table.bench import data
 from pointer_table.bench_trim_derivation import _load_stage1
+from pointer_table.roundtrip import deserialize, payload_bytes, serialize
 from pointer_table.train_trim_derivation import (
     build_from_snapshot,
     finetune,
@@ -86,6 +87,18 @@ def main() -> int:
     restored = net.loss(x, y)
     exact = abs(restored - before) < 1e-12
 
+    print("round-trip: write the bundle to a file, reload, "
+          "re-measure...", flush=True)
+    blob = serialize(net)
+    bundle_file = Path(__file__).resolve().parent / "bundle-1024.tdv"
+    bundle_file.write_bytes(blob)
+    file_bytes = bundle_file.stat().st_size
+    reloaded = deserialize(bundle_file.read_bytes())
+    reloaded_loss = reloaded.loss(x, y)
+    payload = payload_bytes(net)
+    roundtrip_exact = abs(reloaded_loss - before) < 1e-12
+    payload_matches = payload == st["bundle_packed"]
+
     print()
     print("=" * 62)
     print("TRIM DERIVATION 1024 / block 64 / 32 patterns")
@@ -102,6 +115,10 @@ def main() -> int:
     print(f"repair             {len(hurt):,} blocks moved, {repair_ms:.1f} ms")
     print(f"repair exact       {exact}  (before {before:.5f}, "
           f"injured {injured:.5f}, restored {restored:.5f})")
+    print(f"bundle file        {file_bytes:,} bytes on disk "
+          f"(payload {payload:,} + header {file_bytes - payload})")
+    print(f"reloaded loss      {reloaded_loss:.5f}  "
+          f"(round-trip exact: {roundtrip_exact})")
     print(f"total time         {time.perf_counter() - t0:.0f}s")
     print()
 
@@ -112,6 +129,8 @@ def main() -> int:
         "loss within 0.005 of 0.21478": abs(loss - EXPECTED["loss"]) < 0.005,
         "parity (loss <= agg + 0.01)": loss <= agg_loss + 0.01,
         "repair exact": exact,
+        "round-trip payload == bundle_packed": payload_matches,
+        "reloaded loss == original loss": roundtrip_exact,
     }
     for name, ok in checks.items():
         print(f"  [{'PASS' if ok else 'FAIL'}] {name}")
