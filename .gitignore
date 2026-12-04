@@ -1,3 +1,4 @@
 __pycache__/
 *.pyc
 bundle-1024.tdv
+.lm-cache/

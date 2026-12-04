@@ -34,6 +34,8 @@ from pathlib import Path
 
 from pointer_table.bench import data
 from pointer_table.bench_trim_derivation import _load_stage1
+from pointer_table.heldout import (dense_loss, held_out_data,
+                                    train_dense_weights)
 from pointer_table.roundtrip import deserialize, payload_bytes, serialize
 from pointer_table.train_trim_derivation import (
     build_from_snapshot,
@@ -77,6 +79,18 @@ def main() -> int:
     st = net.storage()
     gain = 100.0 * (1.0 - st["bundle_packed"] / st["dense_float32"])
 
+    print("held-out scoring: dense baseline + 1,024 fresh points "
+          "(seed 103, never trained on)...", flush=True)
+    xh, yh = held_out_data()
+    # dense lr 0.02 diverges at this width; 0.001 won a 300-step
+    # train-loss probe over {0.02, 0.005, 0.002, 0.001}
+    dw, db, _ = train_dense_weights(widths, x, y, steps=1000, lr=0.001)
+    dense_train = dense_loss(dw, db, x, y)
+    dense_held = dense_loss(dw, db, xh, yh)
+    agg_held = agg.loss(xh, yh)
+    trim_held = net.loss(xh, yh)
+    held_parity = trim_held <= agg_held + 0.01
+
     print("repair: injure 30% of block pointers, restore...", flush=True)
     before = net.loss(x, y)
     hurt = net.injure_blocks(frac=0.3)
@@ -104,8 +118,13 @@ def main() -> int:
     print("TRIM DERIVATION 1024 / block 64 / 32 patterns")
     print("=" * 62)
     print(f"connections        {net.n_connections():,}")
-    print(f"aggregate loss     {agg_loss:.5f}")
-    print(f"trim-deriv loss    {loss:.5f}  (parity: {loss <= agg_loss + 0.01})")
+    print(f"dense loss         train {dense_train:.5f}  "
+          f"held-out {dense_held:.5f}")
+    print(f"aggregate loss     train {agg_loss:.5f}  "
+          f"held-out {agg_held:.5f}")
+    print(f"trim-deriv loss    train {loss:.5f}  held-out {trim_held:.5f}  "
+          f"(train parity: {loss <= agg_loss + 0.01}, "
+          f"held-out parity: {held_parity})")
     print(f"dense float32      {st['dense_float32']:,} bytes")
     print(f"bundle packed      {st['bundle_packed']:,} bytes")
     print(f"bundle with record {st['bundle_with_record']:,} bytes")
@@ -128,6 +147,7 @@ def main() -> int:
         "gain >= 99.6%": gain >= 99.6,
         "loss within 0.005 of 0.21478": abs(loss - EXPECTED["loss"]) < 0.005,
         "parity (loss <= agg + 0.01)": loss <= agg_loss + 0.01,
+        "held-out parity (held <= agg held + 0.01)": held_parity,
         "repair exact": exact,
         "round-trip payload == bundle_packed": payload_matches,
         "reloaded loss == original loss": roundtrip_exact,

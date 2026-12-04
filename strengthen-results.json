@@ -1,0 +1,112 @@
+{
+  "widths": [
+    1,
+    1024,
+    1024,
+    1
+  ],
+  "setting": "block 64, 32 patterns",
+  "heldout": {
+    "heldout_points": 1024,
+    "heldout_seed": 103,
+    "rows": {
+      "dense": {
+        "train_loss": 0.19493841711380602,
+        "heldout_loss": 0.22584882476313822
+      },
+      "aggregate": {
+        "train_loss": 0.26281737491408963,
+        "heldout_loss": 0.29607590720144067
+      },
+      "trim_derivation": {
+        "train_loss": 0.21478090146214385,
+        "heldout_loss": 0.2571083286398519
+      }
+    },
+    "trim_vs_aggregate_heldout_parity": true,
+    "trim_minus_dense_heldout": 0.03125950387671367,
+    "bundle_packed": 15273,
+    "dense_float32": 4210692,
+    "gain_packed_pct": 99.63728052301141
+  },
+  "blind_repair": {
+    "loss_before": 0.21478090146214385,
+    "loss_corrupted": 2.534215141167573,
+    "loss_restored": 0.21478090146214385,
+    "exact": true,
+    "clean_false_positives": 0,
+    "blocks": {
+      "corrupted": 5139,
+      "detected": 5139,
+      "missed": 0,
+      "false_positives": 0
+    },
+    "centers": {
+      "corrupted": 24,
+      "detected": 24,
+      "missed": 0,
+      "false_positives": 0
+    },
+    "bias_trims": {
+      "corrupted": 24,
+      "detected": 24,
+      "missed": 0,
+      "false_positives": 0
+    },
+    "pattern_values": {
+      "corrupted": 2,
+      "detected": 2,
+      "missed": 0,
+      "false_positives": 0
+    },
+    "pattern_map": {
+      "corrupted": 3,
+      "detected": 3,
+      "missed": 0,
+      "false_positives": 0
+    },
+    "total_corrupted": 5192,
+    "total_detected": 5192,
+    "detection_rate": 1.0,
+    "verify_ms": 73.08129600005486,
+    "repair_ms": 75.88035300068441,
+    "post_repair_findings": 0,
+    "anchor_root": "c3f8deaea21b53aa",
+    "sealed_bundle_bytes": 15325,
+    "gradient_steps": 0
+  },
+  "tiny_baseline": {
+    "widths": [
+      1,
+      8,
+      8,
+      1
+    ],
+    "params": 97,
+    "storage_bytes_float32": 388,
+    "protocol_1000": {
+      "steps": 1000,
+      "train_loss": 0.20037222114495817,
+      "heldout_loss": 0.2347845020322193
+    },
+    "best_20000": {
+      "steps": 20000,
+      "train_loss": 0.15714442281988802,
+      "heldout_loss": 0.19782738830494606
+    },
+    "injury": {
+      "weights_zeroed": 24,
+      "loss_before": 0.15714442281988802,
+      "loss_injured": 1.075307307618568,
+      "recovery": "retraining (no record to restore from)",
+      "retrain_steps": 1189,
+      "retrain_seconds": 0.26918813199972647,
+      "recovered": true,
+      "loss_after_retrain": 0.1671361288672385
+    },
+    "record": "n/a - the weights are the only copy of the state",
+    "repair": "n/a - no standing state; recovery is retraining",
+    "flip": "n/a - no alternate recorded state to flip to"
+  },
+  "seconds": 2070.5010135459997
+}

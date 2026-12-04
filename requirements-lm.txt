@@ -1,0 +1,4 @@
+torch>=2.0
+tokenizers>=0.15
+huggingface_hub>=0.20
+pyarrow>=14
